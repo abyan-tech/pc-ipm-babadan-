@@ -1,0 +1,62 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('permissions', function (Blueprint $table) {
+            $table->id();
+            $table->string('key')->unique();
+            $table->string('description');
+            $table->boolean('superadmin_only')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('permission_presets', function (Blueprint $table) {
+            $table->id();
+            $table->string('slug')->unique();
+            $table->string('name');
+            $table->text('description');
+            $table->timestamps();
+        });
+
+        Schema::create('permission_preset_permissions', function (Blueprint $table) {
+            $table->foreignId('permission_preset_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('permission_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+            $table->primary(['permission_preset_id', 'permission_id']);
+        });
+
+        Schema::create('user_permission_presets', function (Blueprint $table) {
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('permission_preset_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('assigned_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+            $table->primary(['user_id', 'permission_preset_id']);
+        });
+
+        Schema::create('user_permission_overrides', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('permission_id')->constrained()->cascadeOnDelete();
+            $table->enum('effect', ['allow', 'deny']);
+            $table->foreignId('assigned_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+            $table->unique(['user_id', 'permission_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('user_permission_overrides');
+        Schema::dropIfExists('user_permission_presets');
+        Schema::dropIfExists('permission_preset_permissions');
+        Schema::dropIfExists('user_permission_presets');
+        Schema::dropIfExists('permission_presets');
+        Schema::dropIfExists('permissions');
+    }
+};

@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-group(public-nav-active) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-home-fade-up='pending'] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+}
+
+[data-home-fade-up='visible'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+        opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--fade-up-delay, 0ms),
+        transform 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--fade-up-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-home-fade-up] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    ::view-transition-group(public-nav-active) {
+        animation: none;
+    }
+}
+
+:root {
+    --ipm-yellow: #ffc700;
+    --ipm-yellow-soft: #fffbeb;
+    --ipm-green: #007a3d;
+    --ipm-green-dark: #004d26;
+    --ipm-text: #1e293b;
+    --ipm-muted: #64748b;
+    --ipm-border: #e2e8f0;
+    --ipm-surface: #f8fafc;
+}
+
+@layer base {
+    body {
+        color: var(--ipm-text);
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-heading {
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    }
+}
+
+@layer components {
+    .ipm-button {
+        @apply inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition;
+        background-color: var(--ipm-green);
+        color: #fff;
+    }
+
+    .ipm-button:hover {
+        background-color: var(--ipm-green-dark);
+    }
+
+    .ipm-button:focus-visible,
+    .ipm-input:focus-visible {
+        @apply outline-none ring-2 ring-offset-2;
+        --tw-ring-color: var(--ipm-green);
+    }
+
+    .ipm-input {
+        @apply block w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm;
+        border-color: var(--ipm-border);
+        color: var(--ipm-text);
+    }
+
+    .ipm-input:focus {
+        border-color: var(--ipm-green);
+        --tw-ring-color: var(--ipm-green);
+    }
+
+    .ipm-card {
+        @apply rounded-xl border bg-white shadow-sm;
+        border-color: var(--ipm-border);
+    }
+}
